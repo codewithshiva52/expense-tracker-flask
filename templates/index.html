@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7f4">
+  <meta name="description" content="A simple personal expense tracker for keeping your monthly spending organized.">
+  <title>Expense Tracker</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="{{ url_for('static', filename='js/script.js') }}" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Expense Tracker home">
+        <span class="brand-mark" aria-hidden="true">₹</span>
+        <span>pennywise<span class="brand-period">.</span></span>
+      </a>
+      <span class="topbar-note"><span class="status-dot" aria-hidden="true"></span> Your personal finance space</span>
+    </header>
+
+    <main>
+      <section class="page-heading" aria-labelledby="page-title">
+        <div>
+          <p class="eyebrow">YOUR MONEY, IN FOCUS</p>
+          <h1 id="page-title">Expense tracker</h1>
+          <p class="page-subtitle">A little clarity goes a long way. Here's where your money is going.</p>
+        </div>
+        <div class="date-chip">
+          <span class="date-chip-icon" aria-hidden="true">◷</span>
+          <span id="current-month">This month</span>
+        </div>
+      </section>
+
+      <section class="dashboard-grid" aria-label="Monthly spending dashboard">
+        <article class="card total-card">
+          <div class="card-topline">
+            <span class="card-label">Total spent this month</span>
+            <span class="total-icon" aria-hidden="true">₹</span>
+          </div>
+          <p class="total-amount" id="month-total" aria-live="polite">₹0.00</p>
+          <p class="card-footnote">Across all your categories</p>
+        </article>
+
+        <article class="card category-card">
+          <div class="section-title-row">
+            <div>
+              <p class="card-label">YOUR SPENDING</p>
+              <h2>By category</h2>
+            </div>
+            <span class="category-count" id="category-count">0 categories</span>
+          </div>
+          <div class="category-list" id="category-breakdown" aria-live="polite">
+            <p class="muted-message">Loading your categories…</p>
+          </div>
+        </article>
+      </section>
+
+      <section class="content-grid" aria-label="Manage expenses">
+        <article class="card form-card">
+          <div class="section-heading">
+            <div class="section-icon form-heading-icon" aria-hidden="true">＋</div>
+            <div>
+              <p class="card-label">KEEP A RECORD</p>
+              <h2 id="form-title">Add an expense</h2>
+            </div>
+          </div>
+          <form id="expense-form">
+            <div class="field">
+              <label for="amount">Amount</label>
+              <div class="amount-input-wrap">
+                <span aria-hidden="true">₹</span>
+                <input id="amount" name="amount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0.00" required>
+              </div>
+            </div>
+            <div class="field">
+              <label for="category">Category</label>
+              <select id="category" name="category_id" required>
+                <option value="" disabled selected>Choose a category</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="expense-date">Date</label>
+              <input id="expense-date" name="date" type="date" required>
+            </div>
+            <div class="field">
+              <label for="description">Description <span class="optional-label">Optional</span></label>
+              <input id="description" name="description" type="text" maxlength="250" placeholder="What was it for?">
+            </div>
+            <div class="form-actions">
+              <button class="button button-primary" id="submit-button" type="submit">Add expense <span aria-hidden="true">→</span></button>
+              <button class="button button-quiet is-hidden" id="cancel-edit" type="button">Cancel</button>
+            </div>
+          </form>
+        </article>
+
+        <article class="card expenses-card">
+          <div class="expenses-heading">
+            <div>
+              <p class="card-label">YOUR ACTIVITY</p>
+              <h2>Recent expenses</h2>
+            </div>
+            <span class="expense-count" id="expense-count">0 entries</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Expense</th>
+                  <th scope="col">Category</th>
+                  <th scope="col">Date</th>
+                  <th scope="col" class="amount-column">Amount</th>
+                  <th scope="col"><span class="visually-hidden">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody id="expense-list">
+                <tr><td class="table-message" colspan="5">Loading your expenses…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>Made for a more mindful month.</span>
+      <span>All amounts in Indian Rupees <span aria-hidden="true">₹</span></span>
+    </footer>
+  </div>
+
+  <div class="toast-region" id="toast-region" role="status" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>
