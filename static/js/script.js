@@ -46,9 +46,17 @@ function showToast(message, isError = false) {
 async function requestJson(url, options = {}) {
   let response;
   try {
+    const headers = new Headers(options.headers || {});
+    headers.set("Accept", "application/json");
+    if (["POST", "PUT", "PATCH", "DELETE"].includes((options.method || "GET").toUpperCase())) {
+      headers.set(
+        "X-CSRFToken",
+        document.querySelector('meta[name="csrf-token"]').content,
+      );
+    }
     response = await fetch(url, {
-      headers: { Accept: "application/json", ...options.headers },
       ...options,
+      headers,
     });
   } catch {
     throw new Error("Unable to reach the server. Check your connection and try again.");

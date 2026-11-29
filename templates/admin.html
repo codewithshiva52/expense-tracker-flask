@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7f4">
+  <meta name="description" content="Manage Pennywise accounts.">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>Admin Dashboard · Pennywise</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="{{ url_for('admin_dashboard') }}" aria-label="Pennywise Admin">
+        <span class="brand-mark" aria-hidden="true">₹</span>
+        <span>pennywise<span class="brand-period">.</span></span>
+      </a>
+      <div class="topbar-actions">
+        <span class="admin-role-chip">Administrator</span>
+        <form action="{{ url_for('logout') }}" method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button class="logout-button" type="submit">Log out</button>
+        </form>
+      </div>
+    </header>
+
+    <main class="admin-main">
+      {% for category, message in get_flashed_messages(with_categories=true) %}
+        <p class="flash-message flash-{{ category }}" role="status">{{ message }}</p>
+      {% endfor %}
+
+      <section class="page-heading admin-page-heading" aria-labelledby="page-title">
+        <div>
+          <p class="eyebrow">ACCOUNT MANAGEMENT</p>
+          <h1 id="page-title">Admin dashboard</h1>
+          <p class="page-subtitle">Manage registered accounts and their access.</p>
+        </div>
+        <span class="admin-secure-label"><span class="status-dot" aria-hidden="true"></span> Admin-only area</span>
+      </section>
+
+      <section class="admin-stats" aria-label="User statistics">
+        <article class="card admin-stat-card">
+          <span class="admin-stat-icon" aria-hidden="true">♙</span>
+          <div>
+            <p class="card-label">REGISTERED USERS</p>
+            <p class="admin-stat-value">{{ total_users }}</p>
+          </div>
+        </article>
+        <article class="card admin-stat-card">
+          <span class="admin-stat-icon admin-stat-icon-active" aria-hidden="true">✓</span>
+          <div>
+            <p class="card-label">ACTIVE ACCOUNTS</p>
+            <p class="admin-stat-value">{{ active_users }}</p>
+          </div>
+        </article>
+      </section>
+
+      <section class="card admin-users-card" aria-labelledby="users-title">
+        <div class="admin-table-heading">
+          <div>
+            <p class="card-label">PEOPLE</p>
+            <h2 id="users-title">Registered accounts</h2>
+          </div>
+          <form class="admin-search" action="{{ url_for('admin_dashboard') }}" method="get" role="search">
+            <label class="visually-hidden" for="user-search">Search name or email</label>
+            <input id="user-search" name="q" type="search" maxlength="120" placeholder="Search name or email" value="{{ search }}">
+            <button class="button button-primary" type="submit">Search</button>
+            {% if search %}<a class="admin-clear-search" href="{{ url_for('admin_dashboard') }}">Clear</a>{% endif %}
+          </form>
+        </div>
+
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th scope="col">User ID</th>
+                <th scope="col">Full name</th>
+                <th scope="col">Email</th>
+                <th scope="col">Registered</th>
+                <th scope="col">Role</th>
+                <th scope="col">Account status</th>
+                <th scope="col"><span class="visually-hidden">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for user in users %}
+                <tr>
+                  <td class="admin-user-id">#{{ user.id }}</td>
+                  <td class="admin-user-name"><a href="{{ url_for('admin_user_profile', user_id=user.id) }}">{{ user.full_name }}</a></td>
+                  <td>{{ user.email }}</td>
+                  <td>{{ user.created_at.strftime("%b %d, %Y") if user.created_at else "—" }}</td>
+                  <td><span class="role-badge role-{{ user.role }}">{{ user.role }}</span></td>
+                  <td>
+                    <span class="account-status {{ 'account-active' if user.is_active else 'account-inactive' }}">
+                      <span aria-hidden="true"></span>{{ "Active" if user.is_active else "Inactive" }}
+                    </span>
+                  </td>
+                  <td><a class="admin-view-link" href="{{ url_for('admin_user_profile', user_id=user.id) }}">View</a></td>
+                </tr>
+              {% else %}
+                <tr><td class="table-message" colspan="7">{{ "No accounts match your search." if search else "No registered accounts yet." }}</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="admin-pagination">
+          <span>
+            {% if result_count %}
+              Showing {{ (page - 1) * page_size + 1 }}–{{ [page * page_size, result_count]|min }} of {{ result_count }}
+            {% else %}
+              0 accounts
+            {% endif %}
+          </span>
+          <nav aria-label="User list pages">
+            {% if page > 1 %}
+              <a href="{{ url_for('admin_dashboard', q=search, page=page - 1) }}">← Previous</a>
+            {% else %}
+              <span class="pagination-disabled">← Previous</span>
+            {% endif %}
+            <span class="pagination-current">{{ page }} / {{ total_pages }}</span>
+            {% if page < total_pages %}
+              <a href="{{ url_for('admin_dashboard', q=search, page=page + 1) }}">Next →</a>
+            {% else %}
+              <span class="pagination-disabled">Next →</span>
+            {% endif %}
+          </nav>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>Made for a more mindful month.</span>
+      <span>Admin area · Pennywise</span>
+    </footer>
+  </div>
+</body>
+</html>

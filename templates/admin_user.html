@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7f4">
+  <meta name="description" content="View a Pennywise account profile.">
+  <title>User profile · Admin · Pennywise</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="{{ url_for('admin_dashboard') }}" aria-label="Pennywise Admin">
+        <span class="brand-mark" aria-hidden="true">₹</span>
+        <span>pennywise<span class="brand-period">.</span></span>
+      </a>
+      <div class="topbar-actions">
+        <span class="admin-role-chip">Administrator</span>
+        <form action="{{ url_for('logout') }}" method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button class="logout-button" type="submit">Log out</button>
+        </form>
+      </div>
+    </header>
+
+    <main class="admin-main">
+      {% for category, message in get_flashed_messages(with_categories=true) %}
+        <p class="flash-message flash-{{ category }}" role="status">{{ message }}</p>
+      {% endfor %}
+
+      <p class="admin-back-link"><a href="{{ url_for('admin_dashboard') }}">← Back to users</a></p>
+      <section class="page-heading admin-page-heading" aria-labelledby="page-title">
+        <div>
+          <p class="eyebrow">ACCOUNT PROFILE · USER #{{ user.id }}</p>
+          <h1 id="page-title">{{ user.full_name }}</h1>
+          <p class="page-subtitle">Registered {{ user.created_at.strftime("%B %d, %Y") if user.created_at else "date unavailable" }}</p>
+        </div>
+        <span class="account-status {{ 'account-active' if user.is_active else 'account-inactive' }}">
+          <span aria-hidden="true"></span>{{ "Active" if user.is_active else "Inactive" }}
+        </span>
+      </section>
+
+      <section class="admin-profile-grid" aria-label="User account details">
+        <article class="card admin-profile-card">
+          <p class="card-label">PROFILE INFORMATION</p>
+          <dl class="profile-details">
+            <div><dt>Full name</dt><dd>{{ user.full_name }}</dd></div>
+            <div><dt>Email address</dt><dd>{{ user.email }}</dd></div>
+            <div><dt>Account ID</dt><dd>#{{ user.id }}</dd></div>
+            <div><dt>Role</dt><dd><span class="role-badge role-{{ user.role }}">{{ user.role }}</span></dd></div>
+            <div><dt>Registration date</dt><dd>{{ user.created_at.strftime("%B %d, %Y at %H:%M UTC") if user.created_at else "Unavailable" }}</dd></div>
+            <div><dt>Expenses recorded</dt><dd>{{ expense_count }}</dd></div>
+          </dl>
+        </article>
+
+        <article class="card admin-profile-card">
+          <p class="card-label">ACCOUNT ACCESS</p>
+          {% if user.role == "user" %}
+            <h2>{{ "Deactivate this account?" if user.is_active else "Reactivate this account?" }}</h2>
+            <p class="profile-action-description">
+              {% if user.is_active %}
+                The user will be signed out and won't be able to log in until the account is reactivated.
+              {% else %}
+                The user will be able to sign in and access their existing expenses again.
+              {% endif %}
+            </p>
+            <form action="{{ url_for('admin_update_user_status', user_id=user.id) }}" method="post">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <input type="hidden" name="status" value="{{ 'inactive' if user.is_active else 'active' }}">
+              <button class="button {{ 'button-danger' if user.is_active else 'button-primary' }}" type="submit">
+                {{ "Deactivate account" if user.is_active else "Activate account" }}
+              </button>
+            </form>
+            <div class="admin-delete-section">
+              <p class="card-label">PERMANENT ACTION</p>
+              <p class="profile-action-description">Deleting this account also permanently deletes its associated expenses.</p>
+              <form action="{{ url_for('admin_delete_user', user_id=user.id) }}" method="post" onsubmit="return confirm('Permanently delete this account and all of its expenses? This cannot be undone.');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button class="button button-danger" type="submit">Delete account</button>
+              </form>
+            </div>
+          {% else %}
+            <h2>Protected administrator account</h2>
+            <p class="profile-action-description">Admin accounts cannot be activated, deactivated, or deleted from this panel.</p>
+          {% endif %}
+        </article>
+      </section>
+
+      <p class="admin-privacy-note">Passwords and password hashes are never shown in the admin panel.</p>
+    </main>
+
+    <footer class="footer">
+      <span>Made for a more mindful month.</span>
+      <span>Admin area · Pennywise</span>
+    </footer>
+  </div>
+</body>
+</html>

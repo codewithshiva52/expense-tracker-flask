@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7f4">
+  <meta name="description" content="Sign in to your Pennywise personal expense tracker.">
+  <title>{{ "Create account" if mode == "signup" else "Log in" }} · Pennywise</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="app-shell auth-shell">
+    <header class="topbar">
+      <a class="brand" href="{{ url_for('login') }}" aria-label="Pennywise">
+        <span class="brand-mark" aria-hidden="true">₹</span>
+        <span>pennywise<span class="brand-period">.</span></span>
+      </a>
+      <span class="topbar-note"><span class="status-dot" aria-hidden="true"></span> Your personal finance space</span>
+    </header>
+
+    <main class="auth-main">
+      <section class="auth-card" aria-labelledby="auth-title">
+        <div class="auth-intro">
+          <span class="auth-icon" aria-hidden="true">₹</span>
+          <p class="eyebrow">{{ "A FRESH START" if mode == "signup" else "WELCOME BACK" }}</p>
+          <h1 id="auth-title">{{ "Create your account" if mode == "signup" else "Log in to Pennywise" }}</h1>
+          <p class="auth-subtitle">
+            {{ "Build a clearer picture of your spending, one day at a time." if mode == "signup" else "Your spending overview is right where you left it." }}
+          </p>
+        </div>
+
+        {% for category, message in get_flashed_messages(with_categories=true) %}
+          <p class="flash-message flash-{{ category }}" role="status">{{ message }}</p>
+        {% endfor %}
+        {% if error %}
+          <p class="flash-message flash-error" role="alert">{{ error }}</p>
+        {% endif %}
+
+        <form class="auth-form" action="{{ url_for(mode) }}" method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          {% if mode == "signup" %}
+            <div class="field">
+              <label for="full-name">Full name</label>
+              <input id="full-name" name="full_name" type="text" maxlength="120" autocomplete="name" value="{{ full_name|default('') }}" required>
+            </div>
+          {% endif %}
+          <div class="field">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" maxlength="254" autocomplete="email" value="{{ email|default('') }}" required>
+          </div>
+          <div class="field">
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" minlength="8" maxlength="128" autocomplete="{{ 'new-password' if mode == 'signup' else 'current-password' }}" required>
+            {% if mode == "signup" %}<span class="auth-help">Use at least 8 characters.</span>{% endif %}
+          </div>
+          {% if mode == "signup" %}
+            <div class="field">
+              <label for="confirm-password">Confirm password</label>
+              <input id="confirm-password" name="confirm_password" type="password" minlength="8" maxlength="128" autocomplete="new-password" required>
+            </div>
+          {% endif %}
+          <button class="button button-primary auth-submit" type="submit">
+            {{ "Create account" if mode == "signup" else "Log in" }} <span aria-hidden="true">→</span>
+          </button>
+        </form>
+
+        <p class="auth-switch">
+          {{ "Already have an account?" if mode == "signup" else "New to Pennywise?" }}
+          <a href="{{ url_for('login' if mode == 'signup' else 'signup') }}">
+            {{ "Log in" if mode == "signup" else "Create an account" }}
+          </a>
+        </p>
+      </section>
+    </main>
+    <footer class="footer auth-footer">
+      <span>Made for a more mindful month.</span>
+      <span>All amounts in Indian Rupees <span aria-hidden="true">₹</span></span>
+    </footer>
+  </div>
+</body>
+</html>

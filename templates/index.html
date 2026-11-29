@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f7f4">
   <meta name="description" content="A simple personal expense tracker for keeping your monthly spending organized.">
+  <meta name="csrf-token" content="{{ csrf_token }}">
   <title>Expense Tracker</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
   <script src="{{ url_for('static', filename='js/script.js') }}" defer></script>
@@ -16,10 +17,19 @@
         <span class="brand-mark" aria-hidden="true">₹</span>
         <span>pennywise<span class="brand-period">.</span></span>
       </a>
-      <span class="topbar-note"><span class="status-dot" aria-hidden="true"></span> Your personal finance space</span>
+      <div class="topbar-actions">
+        <span class="topbar-note"><span class="status-dot" aria-hidden="true"></span> Hi, {{ current_user.full_name }}</span>
+        <form action="{{ url_for('logout') }}" method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button class="logout-button" type="submit">Log out</button>
+        </form>
+      </div>
     </header>
 
     <main>
+      {% for category, message in get_flashed_messages(with_categories=true) %}
+        <p class="flash-message flash-{{ category }}" role="status">{{ message }}</p>
+      {% endfor %}
       <section class="page-heading" aria-labelledby="page-title">
         <div>
           <p class="eyebrow">YOUR MONEY, IN FOCUS</p>
