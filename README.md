@@ -4,7 +4,7 @@ A simple and user-friendly Expense Tracker web application built using HTML, CSS
 
 ## 🚀 Live Demo
 
-**[Click Here to Visit Expense Tracker](https://expense-tracker-flask-cjfi.onrender.com/)**
+**[Click Here to Visit Expense Tracker](https://expense-tracker-flask-cjfi.onrender.com/login)**
 
 ## 🛠️ Technologies Used
 
